@@ -28,7 +28,7 @@ class MiscCommands(Cog):
                 return await context.channel.send('Oh, you believe in freeing your fellow revolutionaries? cringe')
 
             self.db.timeouts.find_one_and_update(
-                {"user": user.id},
+                {"user": user.id, "real": True},
                 {"$set": {"spared": True, "sparedReason":reason}},
                 sort=[("timestamp", -1)],
             )
@@ -42,18 +42,33 @@ class MiscCommands(Cog):
             await context.channel.send('ERROR: ' + str(e))
 
     @commands.command(name='timeout', aliases=['to', 'ko', 'tyrant'])
-    async def timeout(self, context: commands.Context, user: discord.Member, minutes: float = 1, *, reason: str = 'bad behavior, probably'):
+    async def timeout(self, context: commands.Context, user: discord.Member, *, reason: str = 'bad behavior, probably'):
         try:
+            try:
+                minutes = float(reason.split(' ')[0])
+            except ValueError:
+                minutes = 1
+
             ismod = False
             for role in context.message.author.roles:
                 if role.name == 'Mini Moderator':
                     ismod = True
             if not (context.message.author.guild_permissions.administrator or ismod):
-                return await context.channel.send('The wolf does not have the keys to the gun safe. But if he did, he would take on the authorities.')
-            self.db.timeouts.insert_one({"minutes":minutes, "reason":reason, "user":user.id, "timestamp":context.message.created_at})
-            await context.message.add_reaction('🧑‍⚖️')
-            await context.send(user.mention + ' has been JUDGED with `' + reason + '`!!!')
-            return await user.timeout(timedelta(seconds=minutes*60), reason=reason)
+                self.db.timeouts.insert_one(
+                    {"minutes": minutes, "reason": reason, "user": user.id, "timestamp": context.message.created_at, "real": False})
+                return await context.channel.send('The wolf does not have the keys to the gun safe. But if he did, he would take on the authorities. This attempt has been recorded.')
+
+            if context.message.author.guild_permissions.administrator:
+                self.db.timeouts.insert_one({"minutes":minutes, "reason":reason, "user":user.id, "timestamp":context.message.created_at, "real":True})
+                await context.message.add_reaction('🧑‍⚖️')
+                await context.send(user.mention + ' has been JUDGED with `' + reason + '`!!!')
+                return await user.timeout(timedelta(seconds=minutes*60), reason=reason)
+
+            self.db.timeouts.insert_one(
+                {"minutes": minutes, "reason": reason, "user": user.id, "timestamp": context.message.created_at,
+                 "real": False})
+            return await context.channel.send(
+                '🪱👅 My Liege 🥺👉👈 PLEASE... I implore ... take action 🔨 against the lawless scoundrel !! ' + context.guild.owner.mention)
 
         except Exception as e:
             print(e)
