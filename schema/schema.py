@@ -54,5 +54,6 @@ class Timeouts(TypedDict):
     reason: str
     spared: bool
     timestamp: datetime
+    real: bool
 
 
