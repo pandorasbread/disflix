@@ -54,15 +54,21 @@ class MiscCommands(Cog):
                 if role.name == 'Mini Moderator':
                     ismod = True
 
-            if context.message.author == user:
-                can_turn_in = context.guild.me.top_role > user.top_role
+            bot_can_timeout = context.guild.me.top_role > user.top_role
+            if not bot_can_timeout:
                 self.db.timeouts.insert_one(
                     {"minutes": minutes, "reason": reason, "user": user.id, "timestamp": context.message.created_at,
-                     "real": can_turn_in})
-                if not can_turn_in:
+                     "real": bot_can_timeout})
+                if context.message.author == user:
                     return await context.channel.send(
-                    'You gave up your ability to turn yourself in when you picked up the badge and gun. You used to be weak... your life used to keep you in the weeds. You were given a choice, and it was easy to see — All you needed was power. \n(give the bot a role higher than that of who you expect to time out)')
+                        'You gave up your ability to turn yourself in when you picked up the badge and gun. You used to be weak... your life used to keep you in the weeds. You were given a choice, and it was easy to see — All you needed was power. \n(give the bot a role higher than `' + user.top_role.name + '`)')
+                return await context.channel.send(
+                        'I can\'t turn them in, they\'re my supervisor ☹️ \n(their highest role: `' + user.top_role.name + '`, my highest role: `' + context.guild.me.top_role.name + '`)')
 
+            if context.message.author == user:
+                self.db.timeouts.insert_one(
+                    {"minutes": minutes, "reason": reason, "user": user.id, "timestamp": context.message.created_at,
+                     "real": bot_can_timeout})
                 await context.channel.send(
                     'Come to turn yourself in? Serve your time peaceably, and pay your debt to society.')
                 return await user.timeout(timedelta(seconds=minutes * 60), reason=reason)
