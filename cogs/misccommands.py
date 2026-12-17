@@ -78,7 +78,7 @@ class MiscCommands(Cog):
                  "real": False})
             owner = await context.guild.fetch_member(context.guild.owner_id)
             return await context.channel.send(
-                '🪱👅 My Liege 🥺👉👈 PLEASE... I implore ... take action 🔨 against this lawless scoundrel !! ' + owner.mention)
+                '🪱👅 My Liege ' + owner.mention + ' 🥺👉👈 PLEASE... I implore ... take action 🔨 against the lawless scoundrel 🦹' + user.display_name + '🦹 !!'  )
 
         except Exception as e:
             print(e)
