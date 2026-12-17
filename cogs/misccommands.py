@@ -53,6 +53,15 @@ class MiscCommands(Cog):
             for role in context.message.author.roles:
                 if role.name == 'Mini Moderator':
                     ismod = True
+
+            if context.message.author == user :
+                self.db.timeouts.insert_one(
+                    {"minutes": minutes, "reason": reason, "user": user.id, "timestamp": context.message.created_at,
+                     "real": True})
+                await context.channel.send(
+                    'Come to turn yourself in? Serve your time peaceably, and pay your debt to society.')
+                return await user.timeout(timedelta(seconds=minutes * 60), reason=reason)
+
             if not (context.message.author.guild_permissions.administrator or ismod):
                 self.db.timeouts.insert_one(
                     {"minutes": minutes, "reason": reason, "user": user.id, "timestamp": context.message.created_at, "real": False})
@@ -65,10 +74,11 @@ class MiscCommands(Cog):
                 return await user.timeout(timedelta(seconds=minutes*60), reason=reason)
 
             self.db.timeouts.insert_one(
-                {"minutes": minutes, "reason": reason, "user": user.id, "timestamp": context.message.created_at,
+                {"minutes": minutes, "reason": 'Mod request - ' + reason, "user": user.id, "timestamp": context.message.created_at,
                  "real": False})
+            owner = await context.guild.fetch_member(context.guild.owner_id)
             return await context.channel.send(
-                '🪱👅 My Liege 🥺👉👈 PLEASE... I implore ... take action 🔨 against the lawless scoundrel !! ' + context.guild.owner.mention)
+                '🪱👅 My Liege 🥺👉👈 PLEASE... I implore ... take action 🔨 against this lawless scoundrel !! ' + owner.mention)
 
         except Exception as e:
             print(e)
